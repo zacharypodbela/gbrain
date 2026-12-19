@@ -1,7 +1,7 @@
 .git
 .github
 node_modules
-admin
+admin/node_modules
 apple
 changelog.d
 CHANGELOG.md
