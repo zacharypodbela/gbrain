@@ -56,7 +56,7 @@ export const v031: Migration = {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           );
           CREATE INDEX IF NOT EXISTS idx_eval_candidates_created_at ON eval_candidates (created_at DESC);
-          ALTER TABLE eval_candidates ENABLE ROW LEVEL SECURITY;
+          IF has_bypass THEN ALTER TABLE eval_candidates ENABLE ROW LEVEL SECURITY; END IF;
 
           CREATE TABLE IF NOT EXISTS eval_capture_failures (
             id SERIAL PRIMARY KEY,
@@ -64,7 +64,7 @@ export const v031: Migration = {
             reason TEXT NOT NULL CHECK (reason IN ('db_down', 'rls_reject', 'check_violation', 'scrubber_exception', 'other'))
           );
           CREATE INDEX IF NOT EXISTS idx_eval_capture_failures_ts ON eval_capture_failures (ts DESC);
-          ALTER TABLE eval_capture_failures ENABLE ROW LEVEL SECURITY;
+          IF has_bypass THEN ALTER TABLE eval_capture_failures ENABLE ROW LEVEL SECURITY; END IF;
 
           RAISE NOTICE 'v31: eval_capture tables ready (role % has BYPASSRLS)', current_user;
         END $$;

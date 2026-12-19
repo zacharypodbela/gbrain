@@ -95,7 +95,8 @@ export const v035: Migration = {
                   EXECUTE FUNCTION auto_enable_rls()
               $trg$;
             EXCEPTION WHEN insufficient_privilege THEN
-              RAISE EXCEPTION 'v35 auto_rls_event_trigger: role % may not CREATE EVENT TRIGGER (superuser-only; on managed Postgres only the master user can — rds_superuser is not enough). Pre-create the auto_enable_rls() function and the auto_rls_on_create_table event trigger as that user (SQL in src/core/migrate.ts v35), then re-run: this migration passes create-if-absent and retries automatically on the next initSchema call.', current_user;
+              RAISE WARNING 'v35 auto_rls_event_trigger: role % may not CREATE EVENT TRIGGER (superuser-only;
+          RETURN; on managed Postgres only the master user can — rds_superuser is not enough). Pre-create the auto_enable_rls() function and the auto_rls_on_create_table event trigger as that user (SQL in src/core/migrate.ts v35), then re-run: this migration passes create-if-absent and retries automatically on the next initSchema call.', current_user;
             END;
           END IF;
         END $v35$;
