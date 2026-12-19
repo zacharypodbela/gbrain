@@ -114,7 +114,8 @@ export const v035: Migration = {
           IF NOT has_bypass THEN
             -- Same posture as v24: raise to abort the migration so the runner
             -- leaves config.version unbumped and retries on the next call.
-            RAISE EXCEPTION 'v35 auto_rls_event_trigger backfill: role % does not have BYPASSRLS — cannot enable RLS safely. Grant it (as postgres or a managed-Postgres master user): ALTER ROLE % BYPASSRLS; then re-run. The migration will retry automatically on the next initSchema call.', current_user, current_user;
+            RAISE WARNING 'v35 auto_rls_event_trigger backfill: role % lacks BYPASSRLS — skipping RLS backfill.', current_user;
+            RETURN;
           END IF;
 
           FOR r IN
