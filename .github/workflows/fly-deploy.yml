@@ -1,0 +1,41 @@
+# Test and deploy zach-main to Fly.io (zach-gbrain).
+# Requires FLY_API_TOKEN secret (scoped deploy token for zach-gbrain).
+name: Fly deploy
+
+on:
+  push:
+    branches: [zach-main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Smoke test CLI and core config
+        run: |
+          bun run src/cli.ts --version
+          bun test test/config.test.ts
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --local-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

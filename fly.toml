@@ -1,0 +1,36 @@
+# Zach's self-hosted gbrain deployment on Fly.io.
+# Connects to shared Fly Managed Postgres cluster 'zach-pg' (database: gbrain, user: gbrain_app).
+# Secrets (DATABASE_URL, GBRAIN_ADMIN_BOOTSTRAP_TOKEN, VOYAGE_API_KEY) live in `fly secrets`, never in git.
+
+app = "zach-gbrain"
+primary_region = "iad"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3131"
+  GBRAIN_PUBLIC_URL = "https://zach-gbrain.fly.dev"
+  GBRAIN_HOME = "/tmp/gbrain"
+  # Keep Postgres pool modest so shared zach-pg (Dev-256) comfortably serves multiple personal apps.
+  GBRAIN_POOL_SIZE = "5"
+  GBRAIN_EMBEDDING_MODEL = "voyage:voyage-4"
+
+[http_service]
+  internal_port = 3131
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
